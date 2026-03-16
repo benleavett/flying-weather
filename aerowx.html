@@ -194,18 +194,25 @@ header {
 }
 
 .setting-row {
-  display: flex;
+  display: grid;
+  grid-template-columns: 1fr auto;
   align-items: center;
-  justify-content: space-between;
-  gap: 12px;
-  padding: 8px 0;
+  gap: 16px;
+  padding: 7px 0;
 }
 
 .setting-row label {
   font-size: 0.9rem;
   font-weight: 500;
   color: var(--text2);
-  flex: 1;
+}
+
+.num-input-group {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 0.85rem;
+  color: var(--text3);
 }
 
 .setting-row .sub-label {
@@ -379,6 +386,42 @@ main {
 }
 
 @keyframes spin { to { transform: rotate(360deg); } }
+
+.loading-checklist {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 180px;
+}
+
+.loading-check {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-size: 0.82rem;
+  color: var(--text3);
+  transition: color 0.2s;
+}
+
+.loading-check.done  { color: var(--text2); }
+.loading-check.error { color: var(--red-on); }
+
+.loading-check-icon {
+  width: 16px;
+  height: 16px;
+  border: 1.5px solid var(--border2);
+  border-radius: 50%;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.65rem;
+  transition: all 0.2s;
+}
+
+.loading-check.done  .loading-check-icon { background: var(--green);    border-color: var(--green);    color: #fff; }
+.loading-check.error .loading-check-icon { background: var(--red-on);   border-color: var(--red-on);   color: #fff; }
+.loading-check.pending .loading-check-icon { border-color: var(--accent); border-top-color: transparent; animation: spin 0.8s linear infinite; }
 
 .loading-state p {
   font-family: 'Barlow Condensed', sans-serif;
@@ -605,6 +648,39 @@ main {
   text-transform: uppercase;
   color: var(--text3);
   text-align: right;
+  position: relative;
+  cursor: help;
+  text-decoration: underline dotted;
+  text-underline-offset: 3px;
+}
+
+.conf-label::after {
+  content: attr(data-tooltip);
+  position: absolute;
+  right: 0;
+  top: calc(100% + 8px);
+  width: 240px;
+  background: var(--bg);
+  border: 1px solid var(--border2);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 0.75rem;
+  font-family: 'Inter', sans-serif;
+  font-weight: 400;
+  letter-spacing: 0;
+  text-transform: none;
+  color: var(--text2);
+  line-height: 1.5;
+  white-space: normal;
+  box-shadow: 0 4px 12px oklch(0% 0 0 / 0.12);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 0.15s;
+  z-index: 100;
+}
+
+.conf-label:hover::after {
+  opacity: 1;
 }
 
 .conf-value {
@@ -750,7 +826,7 @@ main {
 
 .timeline-track {
   display: flex;
-  gap: 12px;
+  gap: 0;
   min-width: max-content;
   padding-top: 4px;
 }
@@ -758,6 +834,15 @@ main {
 .day-group {
   display: flex;
   flex-direction: column;
+  border-right: 1px solid var(--border);
+  padding-right: 12px;
+  margin-right: 12px;
+}
+
+.day-group:last-child {
+  border-right: none;
+  padding-right: 0;
+  margin-right: 0;
 }
 
 .day-label-row {
@@ -788,6 +873,7 @@ main {
 .hour-blocks-row {
   display: flex;
   gap: 4px;
+  align-items: stretch;
 }
 
 .hour-block {
@@ -1049,7 +1135,7 @@ main {
 /* ─── LEGEND ──────────────────────────────────────────────────────────────── */
 
 .legend {
-  display: flex;
+  display: inline-flex;
   gap: 20px;
   flex-wrap: wrap;
   margin-bottom: 28px;
@@ -1121,9 +1207,55 @@ main {
   </form>
 
   <div class="header-actions">
+    <button class="btn-icon" id="about-toggle">About</button>
     <button class="btn-icon" id="settings-toggle">⚙ Config</button>
   </div>
 </header>
+
+<!-- ─── ABOUT MODAL ────────────────────────────────────────────────────────── -->
+<div id="about-overlay" style="display:none;position:fixed;inset:0;z-index:200;background:oklch(0% 0 0 / 0.45);backdrop-filter:blur(3px);" onclick="if(event.target===this)closeAbout()">
+  <div id="about-modal" style="position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:min(560px,92vw);max-height:85vh;overflow-y:auto;background:var(--bg);border:1px solid var(--border2);border-radius:12px;padding:32px;box-shadow:0 20px 60px oklch(0% 0 0 / 0.3);">
+    <button onclick="closeAbout()" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:1.2rem;cursor:pointer;color:var(--text3);">✕</button>
+    <h2 style="font-family:'Barlow Condensed',sans-serif;font-size:1.4rem;font-weight:700;margin-bottom:6px;">How it works</h2>
+    <p style="font-size:0.82rem;color:var(--text3);margin-bottom:24px;">Data sources and blending methodology</p>
+
+    <div style="display:flex;flex-direction:column;gap:20px;font-size:0.875rem;line-height:1.6;color:var(--text2);">
+
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Data Sources</div>
+        <div style="display:flex;flex-direction:column;gap:8px;">
+          <div><strong style="color:var(--text)">METAR</strong> — Live observation from the aerodrome, updated every 30–60 min. Ground truth for current conditions. Used to override the forecast for the "Now" moment only.</div>
+          <div><strong style="color:var(--text)">TAF</strong> — Official terminal aerodrome forecast issued by meteorological offices, typically covering 24–30 hours ahead in defined periods. Higher fidelity than NWP for ceiling, visibility, and significant weather within that window.</div>
+          <div><strong style="color:var(--text)">Open-Meteo NWP</strong> — Numerical weather prediction blended from ECMWF IFS, GFS, and regional models. 1-hourly resolution, 14 days ahead, free and no API key required. Primary source for the extended forecast.</div>
+          <div><strong style="color:var(--text)">OpenWeatherMap (optional)</strong> — A second independent NWP model (GFS-based), 3-hourly for 5 days. When enabled, wind and visibility are averaged with Open-Meteo to form a simple multi-model ensemble, which reduces single-model error.</div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">How Sources Are Blended</div>
+        <div style="display:flex;flex-direction:column;gap:6px;">
+          <div style="display:grid;grid-template-columns:auto 1fr;gap:6px 12px;align-items:baseline;">
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--accent)">Base</span><span>Open-Meteo NWP fills all 14 days at 1-hour resolution.</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--accent)">+OWM</span><span>When enabled, wind speed and gust are averaged between Open-Meteo and OWM for the first 5 days. Visibility takes the more conservative (lower) of the two.</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--accent)">+TAF</span><span>Official TAF values override NWP ceiling, visibility, and wind for every hour within the TAF's validity window.</span>
+            <span style="font-family:'IBM Plex Mono',monospace;font-size:0.78rem;color:var(--accent)">+METAR</span><span>The most recent METAR replaces all forecast data for the current hour — it is treated as the definitive observation.</span>
+          </div>
+        </div>
+      </div>
+
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">Confidence</div>
+        <div>Confidence combines two signals. First, a time-horizon base that reflects NWP skill degradation: 97% now → 82% at 24h → 60% at 72h → 36% at 7 days → 20% beyond 10 days. Second, when two NWP models are available (Open-Meteo + OWM), their wind forecasts are compared: models agreeing within 5kt add +8%; minor disagreement (≤10kt) adds +3%; divergence over 10kt reduces confidence by 5–12%. Models agreeing gives you more reason to trust the forecast; models disagreeing is a signal that the atmosphere is in a regime neither handles well.</div>
+      </div>
+
+      <div>
+        <div style="font-family:'Barlow Condensed',sans-serif;font-weight:700;font-size:0.72rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--text3);margin-bottom:6px;">VFR Rating</div>
+        <div>Each hour is rated green / amber / red based on ceiling, visibility, and wind thresholds that you can configure. Only daylight hours are shown — VFR flight after sunset is not assessed. The ceiling is derived from METAR clouds, TAF ceiling fields, or estimated from low-cloud-cover percentage when only NWP is available.</div>
+      </div>
+
+    </div>
+  </div>
+</div>
 
 <!-- ─── SETTINGS DRAWER ────────────────────────────────────────────────────── -->
 <div id="settings-drawer">
@@ -1171,27 +1303,27 @@ main {
       <h3>VFR Minimums (Recreational)</h3>
       <div class="setting-row">
         <label>Ceiling — good above</label>
-        <input type="number" class="num-field" id="vfr-ceil-green" value="3000"> ft
+        <div class="num-input-group"><input type="number" class="num-field" id="vfr-ceil-green" value="3000"><span>ft</span></div>
       </div>
       <div class="setting-row">
         <label>Ceiling — marginal above</label>
-        <input type="number" class="num-field" id="vfr-ceil-amber" value="1500"> ft
+        <div class="num-input-group"><input type="number" class="num-field" id="vfr-ceil-amber" value="1500"><span>ft</span></div>
       </div>
       <div class="setting-row">
         <label>Visibility — good above</label>
-        <input type="number" class="num-field" id="vfr-vis-green" value="8"> km
+        <div class="num-input-group"><input type="number" class="num-field" id="vfr-vis-green" value="8"><span>km</span></div>
       </div>
       <div class="setting-row">
         <label>Visibility — marginal above</label>
-        <input type="number" class="num-field" id="vfr-vis-amber" value="5"> km
+        <div class="num-input-group"><input type="number" class="num-field" id="vfr-vis-amber" value="5"><span>km</span></div>
       </div>
       <div class="setting-row">
         <label>Wind — good below</label>
-        <input type="number" class="num-field" id="vfr-wind-green" value="15"> kt
+        <div class="num-input-group"><input type="number" class="num-field" id="vfr-wind-green" value="15"><span>kt</span></div>
       </div>
       <div class="setting-row">
         <label>Wind — marginal below</label>
-        <input type="number" class="num-field" id="vfr-wind-amber" value="25"> kt
+        <div class="num-input-group"><input type="number" class="num-field" id="vfr-wind-amber" value="25"><span>kt</span></div>
       </div>
     </div>
 
@@ -1245,6 +1377,7 @@ main {
   <div id="view-loading" class="loading-state" style="display:none;">
     <div class="loading-compass"></div>
     <p>Fetching weather data…</p>
+    <div id="loading-checklist" class="loading-checklist"></div>
   </div>
 
   <div id="view-results" style="display:none;"></div>
@@ -1290,44 +1423,30 @@ async function apiFetch(url, timeout = 12000) {
   try {
     const r = await fetch(url, { signal: ctrl.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status} from ${new URL(url).hostname}`);
-    return r.json();
+    const text = await r.text();
+    if (!text.trim()) return null;
+    return JSON.parse(text);
   } finally {
     clearTimeout(timer);
   }
 }
 
 async function fetchAirport(icao) {
-  // Primary: Aviation Weather Gov
+  // Primary: Aviation Weather (global ICAO database)
   try {
-    const data = await apiFetch(
-      `https://aviationweather.gov/api/data/airport?ids=${icao}&format=json`, 8000
-    );
+    const data = await avwxFetch(`/api/data/airport?ids=${icao}&format=json`);
     if (data?.length) return data;
-  } catch (e) {
-    console.warn('Aviation Weather airport lookup failed:', e.message);
-  }
+  } catch (e) { /* fall through */ }
 
-  // Fallback: Nominatim (CORS-safe from any origin including file://)
+  // Fallback: OpenStreetMap Nominatim — CORS-safe, no key needed.
+  // Flag result with no icaoId so METAR/TAF fetch is skipped.
   try {
-    const nom = await apiFetch(
-      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(icao + ' airport')}&format=json&limit=3`,
-      8000
+    const results = await apiFetch(
+      `https://nominatim.openstreetmap.org/search?q=${encodeURIComponent(icao)}&format=json&featuretype=settlement&limit=3`, 8000
     );
-    if (nom?.length) {
-      const n = nom[0];
-      const nameParts = n.display_name.split(',');
-      return [{
-        id: icao, icaoId: icao,
-        name: nameParts.slice(0, 2).join(',').trim(),
-        lat:  n.lat,
-        lon:  n.lon,
-        elev: null,
-        country: nameParts[nameParts.length - 1].trim(),
-      }];
-    }
-  } catch (e) {
-    console.warn('Nominatim fallback failed:', e.message);
-  }
+    const r = results?.[0];
+    if (r) return [{ id: icao, icaoId: null, name: r.display_name.split(',')[0].trim(), lat: r.lat, lon: r.lon }];
+  } catch (e) { /* fall through */ }
 
   throw new Error(`Aerodrome "${icao}" not found. Check the ICAO code.`);
 }
@@ -1335,13 +1454,13 @@ async function fetchAirport(icao) {
 // aviationweather.gov does not send CORS headers, so direct browser fetches fail.
 // We try directly first (works server-side / Node / some setups), then fall back
 // to a CORS proxy so the app works when opened from localhost or file://.
-async function avwxFetch(path) {
+async function avwxFetch(path, proxyTimeout = 5000) {
   const direct = `https://aviationweather.gov${path}`;
   try {
     return await apiFetch(direct, 7000);
   } catch (e) {
     const proxy = `https://corsproxy.io/?url=${encodeURIComponent(direct)}`;
-    return apiFetch(proxy, 12000);
+    return apiFetch(proxy, proxyTimeout);
   }
 }
 
@@ -1388,10 +1507,10 @@ function parseVisib(raw) {
   // METAR API visib is in statute miles (number or string)
   if (raw === undefined || raw === null) return undefined;
   const s = String(raw);
-  if (s.startsWith('P')) return parseFloat(s.slice(1)) * 1609.34;
-  if (s.startsWith('M')) return parseFloat(s.slice(1)) * 1609.34 * 0.5;
+  if (s.startsWith('P')) return 10000; // "more than X sm" = unlimited visibility
+  if (s.startsWith('M')) return Math.round(parseFloat(s.slice(1)) * 1609.34 * 0.5 / 100) * 100;
   const n = parseFloat(s);
-  return isNaN(n) ? undefined : n * 1609.34;
+  return isNaN(n) ? undefined : Math.round(n * 1609.34 / 100) * 100;
 }
 
 function parseMETARCeiling(clouds) {
@@ -1488,14 +1607,14 @@ function isPrecip(code) { return [51,53,55,61,63,65,71,73,75,77,80,81,82,85,86].
 
 function estimateCeiling(cloudcoverLow, wcode) {
   if (isFog(wcode)) return 80;
-  if (cloudcoverLow == null) return 6000;
+  if (cloudcoverLow == null) return 9999;
   if (cloudcoverLow >= 88) return 700;
   if (cloudcoverLow >= 75) return 1200;
   if (cloudcoverLow >= 63) return 1800;
   if (cloudcoverLow >= 50) return 2500;
   if (cloudcoverLow >= 38) return 3500;
   if (cloudcoverLow >= 25) return 4500;
-  return 7000;
+  return 9999; // <25% low cloud — effectively clear, show as CAVOK
 }
 
 function processOMHourly(data) {
@@ -1521,29 +1640,65 @@ function processOMHourly(data) {
 // MERGE
 // ═══════════════════════════════════════════════════════════════════
 
-function mergeHourly(tafHourly, omHourly, now) {
+function processOWMHourly(data) {
+  if (!data?.list) return [];
+  return data.list.map(item => ({
+    time:       new Date(item.dt * 1000),
+    windSpeed:  item.wind?.speed != null ? item.wind.speed * 1.94384 : undefined, // m/s → kt
+    windGust:   item.wind?.gust  != null ? item.wind.gust  * 1.94384 : undefined,
+    windDir:    item.wind?.deg,
+    visibility: item.visibility, // metres, max 10000
+    source:     'owm',
+  }));
+}
+
+function mergeHourly(tafHourly, omHourly, owmHourly, now, utcOffsetSeconds = 0) {
   const map = new Map();
 
-  // Base: Open-Meteo
+  // OM times are local strings parsed as browser-local. Use the raw string slice as key
+  // so we stay in airport-local time space throughout.
+  const omKey = d => {
+    // d.time was constructed as new Date("2026-03-16T12:00") — keep the local-time hour
+    const local = new Date(d.time.getTime() + (d.time.getTimezoneOffset() * 60000));
+    return local.toISOString().slice(0, 13);
+  };
+  // TAF/OWM times are UTC. Shift by utcOffset to get airport-local hour for key matching.
+  const utcKey = t => new Date(t.getTime() + utcOffsetSeconds * 1000).toISOString().slice(0, 13);
+
+  // Base: Open-Meteo (1-hourly, 14 days)
   for (const d of omHourly) {
-    map.set(d.time.toISOString().slice(0, 13), { ...d, sources: ['openmeteo'] });
+    map.set(omKey(d), { ...d, sources: ['openmeteo'] });
   }
 
-  // Overlay: TAF (higher fidelity for ceiling/vis within TAF window)
+  // Overlay: OWM (3-hourly, 5 days) — average wind with OM for a simple multi-model ensemble
+  for (const d of owmHourly) {
+    const key = utcKey(d.time);
+    if (map.has(key)) {
+      const ex = map.get(key);
+      const avgWind = (ex.windSpeed != null && d.windSpeed != null) ? (ex.windSpeed + d.windSpeed) / 2 : (ex.windSpeed ?? d.windSpeed);
+      const avgGust = (ex.windGust  != null && d.windGust  != null) ? (ex.windGust  + d.windGust)  / 2 : (ex.windGust  ?? d.windGust);
+      const minVis  = (ex.visibility != null && d.visibility != null) ? Math.min(ex.visibility, d.visibility) : (ex.visibility ?? d.visibility);
+      // Record per-model wind speeds so confidence() can measure disagreement
+      const modelWinds = { om: ex.windSpeed, owm: d.windSpeed };
+      map.set(key, { ...ex, windSpeed: avgWind, windGust: avgGust, visibility: minVis, modelWinds, sources: [...(ex.sources ?? []), 'owm'] });
+    }
+  }
+
+  // Overlay: TAF — authoritative for ceiling/vis/wind within its window (~24–30h)
   for (const d of tafHourly) {
-    const key = d.time.toISOString().slice(0, 13);
+    const key = utcKey(d.time);
     if (map.has(key)) {
       const ex = map.get(key);
       map.set(key, {
         ...ex,
-        ceiling:    d.ceiling   ?? ex.ceiling,
+        ceiling:    d.ceiling    ?? ex.ceiling,
         visibility: d.visibility ?? ex.visibility,
         windSpeed:  d.windSpeed  ?? ex.windSpeed,
         windGust:   d.windGust   ?? ex.windGust,
         sources:    [...(ex.sources ?? []), 'taf'],
       });
     } else {
-      map.set(d.time.toISOString().slice(0, 13), { ...d, sources: ['taf'] });
+      map.set(utcKey(d.time), { ...d, sources: ['taf'] });
     }
   }
 
@@ -1582,7 +1737,7 @@ function assess(data, config) {
   if      (ceil < 500)        bump(2, `Ceiling ${Math.round(ceil)}ft`, 2);
   else if (ceil < vfr.ceilAmber)  bump(2, `Low ceiling ${Math.round(ceil)}ft`, 2);
   else if (ceil < vfr.ceilGreen) bump(1, `Marginal ceiling ${Math.round(ceil)}ft`, 1);
-  else                            reasons.push({ msg: `Ceiling ${ceil >= 9999 ? 'CAVOK' : Math.round(ceil)+'ft'}`, sev: 0 });
+  else                            reasons.push({ msg: 'Ceiling OK', sev: 0 });
 
   // Visibility
   const vis = data.visibility;
@@ -1590,25 +1745,27 @@ function assess(data, config) {
     if      (vis < 1600)        bump(2, `Vis ${(vis/1000).toFixed(1)}km`, 2);
     else if (vis < vfr.visAmber) bump(2, `Low vis ${(vis/1000).toFixed(1)}km`, 2);
     else if (vis < vfr.visGreen) bump(1, `Marginal vis ${(vis/1000).toFixed(1)}km`, 1);
-    else                         reasons.push({ msg: `Vis ${(vis/1000).toFixed(0)}km`, sev: 0 });
+    else                         reasons.push({ msg: 'Vis OK', sev: 0 });
   }
 
-  // Wind
+  // Wind — only ceiling/vis drive IFR/IMC category per ICAO; wind adds amber or (storm-force only) red
   const ws = data.windSpeed;
   const wg = data.windGust ?? ws ?? 0;
   if (ws !== undefined && ws !== null) {
     const worst = Math.max(ws, wg);
-    if      (worst > vfr.windAmber + 10) bump(2, `Strong wind ${Math.round(ws)}kt G${Math.round(wg)}kt`, 2);
-    else if (worst > vfr.windAmber)      bump(2, `Wind ${Math.round(ws)}kt`, 2);
-    else if (worst > vfr.windGreen)      bump(1, `Wind ${Math.round(ws)}kt`, 1);
-    else                                  reasons.push({ msg: `Wind ${Math.round(ws)}kt`, sev: 0 });
+    const gustLabel = wg > ws ? ` G${Math.round(wg)}kt` : '';
+    if      (worst > 40)             bump(2, `Storm wind ${Math.round(ws)}kt${gustLabel}`, 2);
+    else if (worst > vfr.windAmber)  bump(1, `Strong wind ${Math.round(ws)}kt${gustLabel}`, 1);
+    else if (worst > vfr.windGreen)  bump(1, `Wind ${Math.round(ws)}kt${gustLabel}`, 1);
+    else                              reasons.push({ msg: `Wind ${Math.round(ws)}kt`, sev: 0 });
   }
 
   const rating = ['green', 'amber', 'red'][severity];
   return { rating, reasons };
 }
 
-function confidence(hoursAhead, sourcesCount) {
+function confidence(hoursAhead, sourcesCount, modelWinds) {
+  // Time-horizon base (NWP skill degrades with range)
   let base;
   if      (hoursAhead <=   1) base = 97;
   else if (hoursAhead <=   6) base = 93;
@@ -1623,7 +1780,17 @@ function confidence(hoursAhead, sourcesCount) {
   else if (hoursAhead <= 240) base = 28;
   else                        base = 20;
 
-  if (sourcesCount > 1) base = Math.min(base + 5, 99);
+  // Multi-source bonus/penalty based on inter-model agreement
+  if (sourcesCount > 1 && modelWinds?.om != null && modelWinds?.owm != null) {
+    const diff = Math.abs(modelWinds.om - modelWinds.owm);
+    if      (diff <= 5)  base = Math.min(base + 8, 99); // models agree — high confidence
+    else if (diff <= 10) base = Math.min(base + 3, 99); // minor disagreement
+    else if (diff <= 20) base = Math.max(base - 5, 5);  // models diverge — reduce confidence
+    else                 base = Math.max(base - 12, 5); // significant disagreement
+  } else if (sourcesCount > 1) {
+    base = Math.min(base + 5, 99); // multiple sources but no comparison data
+  }
+
   return Math.max(base, 5);
 }
 
@@ -1673,15 +1840,17 @@ function fmtWindUnit(units) {
   return units === 'kph' ? 'km/h' : units === 'mph' ? 'mph' : 'kt';
 }
 
-function fmtVis(m) {
+function fmtVis(m, forCurrent = false) {
   if (m === undefined || m === null) return '—';
-  return `V ${Math.min(Math.round(m), 10000)}`;
+  if (Math.round(m) >= 10000) return forCurrent ? 'OK' : 'V 10000';
+  return `V ${Math.round(m)}`;
 }
 
-function fmtAlt(ft, units) {
+function fmtAlt(ft, units, forCurrent = false) {
   if (ft === undefined || ft === null) return '—';
+  if (ft >= 9999) return forCurrent ? 'OK' : 'CAVOK';
   if (units === 'm') return `${Math.round(ft * 0.3048)} m`;
-  return ft >= 9999 ? 'CAVOK' : `${Math.round(ft)} ft`;
+  return `${Math.round(ft)} ft`;
 }
 
 function fmtDir(deg) {
@@ -1770,9 +1939,9 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
 
   // ─── Status hero ───────────────────────────────────────────
   const ratingLabels = {
-    green: ['VFR', 'Good conditions for flying'],
-    amber: ['MVFR', 'Marginal — fly with caution'],
-    red:   ['IFR / LIFR', 'Not recommended for VFR flight'],
+    green: ['VMC', 'Good conditions for VFR flight'],
+    amber: ['Marginal VMC', 'Approaching VFR minima — caution'],
+    red:   ['IMC', 'Below VFR minima — IFR conditions'],
   };
   const [cat, desc] = ratingLabels[nowAssess.rating];
 
@@ -1786,7 +1955,7 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
   }).join('');
 
   const metarRawHTML = metarData?.raw
-    ? `<div class="metar-raw-line"><span>METAR</span>${metarData.raw}</div>`
+    ? `<div class="metar-raw-line">${metarData.raw}</div>`
     : '';
 
   const sourcesHTML = sourceStatuses.map(s =>
@@ -1807,8 +1976,6 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
         ${metarRawHTML}
       </div>
       <div class="status-meta">
-        <div class="conf-label">Now — Confidence</div>
-        <div class="conf-value ${confClass(conf0)}">${conf0}%</div>
         <div class="sources-list">${sourcesHTML}</div>
       </div>
     </div>`;
@@ -1827,13 +1994,15 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
   const precR = nowAssess.reasons.find(x => x.msg.toLowerCase().includes('precip') || x.msg.toLowerCase().includes('rain') || x.msg.toLowerCase().includes('snow'));
   const tsR   = nowAssess.reasons.find(x => x.msg.toLowerCase().includes('thunder'));
 
-  const windVal  = currentData.windSpeed !== undefined ? fmtWind(currentData.windSpeed, c.units.wind) : '—';
-  const gustStr  = currentData.windGust ? ` G${fmtWind(currentData.windGust, c.units.wind)}` : '';
   const windUnit = fmtWindUnit(c.units.wind);
-  const windDir  = currentData.windDir ? `${currentData.windDir}° ${fmtDir(currentData.windDir)}` : '';
+  const windVal  = currentData.windSpeed !== undefined ? fmtWind(currentData.windSpeed, c.units.wind) : '—';
+  const gustStr  = currentData.windGust ? `gusting ${fmtWind(currentData.windGust, c.units.wind)} ${windUnit}` : '';
+  const windDir  = currentData.windDir === 'VRB' ? 'Variable'
+                 : currentData.windDir ? `${currentData.windDir} / ${fmtDir(currentData.windDir)}`
+                 : '';
 
-  const visVal   = fmtVis(currentData.visibility);
-  const ceilVal  = fmtAlt(currentData.ceiling, c.units.alt);
+  const visVal   = fmtVis(currentData.visibility, true);
+  const ceilVal  = fmtAlt(currentData.ceiling, c.units.alt, true);
   const tempVal  = metarData?.temp !== undefined ? `${metarData.temp}°` : (currentData.temperature !== undefined ? `${Math.round(currentData.temperature)}°` : '—');
   const dewVal   = metarData?.dewpoint !== undefined ? `${metarData.dewpoint}°C` : '';
   const wxDesc   = wmoDesc(currentData.weatherCode);
@@ -1842,19 +2011,20 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
     <div class="conditions-grid animate-in">
       <div class="condition-cell">
         <div class="cell-label">Wind</div>
-        <div class="cell-value ${cellColor(windR?.sev ?? 0)}">${windVal}${gustStr}<span class="cell-unit">${windUnit}</span></div>
+        <div class="cell-value ${cellColor(windR?.sev ?? 0)}">${windVal}<span class="cell-unit">${windUnit}</span></div>
         <div class="cell-sub">${windDir}</div>
+        ${gustStr ? `<div class="cell-sub">${gustStr}</div>` : ''}
       </div>
       <div class="condition-cell">
         <div class="cell-label">Visibility</div>
-        <div class="cell-value ${cellColor(visR?.sev ?? 0)}">${visVal}</div>
+        <div class="cell-value ${cellColor(visR?.sev ?? 0)}" style="font-size:1.3rem">${visVal}</div>
       </div>
       <div class="condition-cell">
         <div class="cell-label">Ceiling</div>
         <div class="cell-value ${cellColor(ceilR?.sev ?? (fogR?.sev ?? 0))}" style="font-size:1.3rem">${ceilVal}</div>
       </div>
       <div class="condition-cell">
-        <div class="cell-label">Temp / Dew</div>
+        <div class="cell-label">${dewVal ? 'Temp / Dew' : 'Temp'}</div>
         <div class="cell-value">${tempVal}<span class="cell-unit">C</span></div>
         <div class="cell-sub">${dewVal ? `Dewpoint ${dewVal}` : ''}</div>
       </div>
@@ -1919,7 +2089,7 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
       const hoursAhead = (h.time - now) / 3_600_000;
       const isNow = Math.abs(hoursAhead) <= 1.5;
       const a = assess(h, c);
-      const conf = confidence(Math.max(0, hoursAhead), h.sources?.length ?? 1);
+      const conf = confidence(Math.max(0, hoursAhead), h.sources?.length ?? 1, h.modelWinds);
       const opacity = conf < 30 ? 0.45 : conf < 50 ? 0.65 : 1;
 
       const windStr = h.windSpeed !== undefined
@@ -1932,19 +2102,15 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
         <div class="h-wind">${windStr}</div>
         <div class="h-vis">${fmtVis(h.visibility)}</div>
         <div class="h-wmo">${wmoDesc(h.weatherCode)}</div>
-        ${confBarHTML(conf)}
-        <div class="h-conf-pct ${confClass(conf)}">${conf}%</div>
+        <div style="visibility:${isNow ? 'hidden' : 'visible'}">${confBarHTML(conf)}</div>
+        <div class="h-conf-pct ${confClass(conf)}" style="visibility:${isNow ? 'hidden' : 'visible'}">${conf}%</div>
       </div>`;
     }).join('');
-
-    const sunInfo = srStr && ssStr
-      ? `<span style="font-size:0.68rem;color:var(--text3);font-family:'IBM Plex Mono',monospace;margin-left:8px;font-weight:400;">☀ ${srStr}–${ssStr}</span>`
-      : '';
 
     if (!dayHours.length) continue; // skip fully-night day groups
 
     tlHTML += `<div class="day-group">
-      <div class="day-label">${dayLabel}${sunInfo}</div>
+      <div class="day-label">${dayLabel}</div>
       <div class="hour-blocks-row">${blocks}</div>
     </div>`;
   }
@@ -1953,26 +2119,28 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
     <div class="timeline-wrapper animate-in">
       <div class="section-heading">Next 72 Hours — Daylight Only</div>
       <div class="legend">
-        <div class="legend-item"><div class="legend-swatch green"></div> VFR — good to fly</div>
-        <div class="legend-item"><div class="legend-swatch amber"></div> MVFR — marginal</div>
-        <div class="legend-item"><div class="legend-swatch red"></div> IFR / not recommended</div>
-        <div class="legend-item" style="margin-left:auto;color:var(--text3);font-size:0.75rem;">% = forecast confidence</div>
+        <div class="legend-item"><div class="legend-swatch green"></div> VMC — good to fly</div>
+        <div class="legend-item"><div class="legend-swatch amber"></div> Marginal VMC</div>
+        <div class="legend-item"><div class="legend-swatch red"></div> IMC — IFR conditions</div>
       </div>
       <div class="timeline-scroll" id="timeline-scroll">
         <div class="timeline-track">${tlHTML}</div>
       </div>
     </div>` : '';
 
-  // ─── Extended Forecast (days 3-14) ────────────────────────
+  // ─── Extended Forecast (first day not fully in 72h view → day 14) ─
+  // 72h view ends at now+72h. The last day partially shown there should
+  // not be duplicated, so start from the next calendar day after h72end.
+  // Extended forecast starts from the day the 72h window ends in —
+  // that day is incomplete in the hourly view so show it as a summary card too.
+  const h72endDate = new Date(h72end);
+  h72endDate.setHours(0, 0, 0, 0);
+
   let dayCardsHTML = '';
   if (omData?.daily?.time) {
-    const day3 = new Date(now);
-    day3.setDate(day3.getDate() + 2);
-    day3.setHours(0, 0, 0, 0);
-
     for (let i = 0; i < omData.daily.time.length; i++) {
       const date = new Date(omData.daily.time[i] + 'T12:00:00');
-      if (date < day3) continue;
+      if (date < h72endDate) continue;
       const hoursAhead = (date - now) / 3_600_000;
       if (hoursAhead > 14 * 24) continue;
 
@@ -2004,6 +2172,7 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
         const ph = dayHours.filter(h => {
           const hr = h.time.getHours();
           if (hr < from || hr >= to) return false;
+          if (hr % 3 !== 0) return false; // match 72h timeline resolution
           // exclude hours after sunset (or before sunrise)
           if (sr && ss && (h.time < sr || h.time > ss)) return false;
           return true;
@@ -2022,11 +2191,15 @@ function render(airport, metarData, hourly, omData, sourceStatuses, c) {
       const eve = ssHour > 18 ? periodRating(18, 21) : 'unknown';
 
       const allRatings = [am, pm, eve].filter(r => r !== 'unknown');
-      const overallRating = allRatings.includes('red') ? 'red'
-                          : allRatings.includes('amber') ? 'amber'
-                          : allRatings.length ? 'green' : 'amber';
+      const ratingCount = r => allRatings.filter(x => x === r).length;
+      const overallRating = !allRatings.length ? 'amber'
+        : ratingCount('green') > allRatings.length / 2 ? 'green'
+        : ratingCount('red')   > allRatings.length / 2 ? 'red'
+        : 'amber';
 
-      const conf = confidence(hoursAhead, 1);
+      // Use noon hourly entry so source count and model agreement match the 72h view
+      const noonEntry = daylightHours.find(h => h.time.getHours() === 12) ?? daylightHours[Math.floor(daylightHours.length / 2)];
+      const conf = confidence(hoursAhead, noonEntry?.sources?.length ?? 1, noonEntry?.modelWinds);
 
       const windStr = windMax !== undefined
         ? `${fmtWind(windMax, c.units.wind)}${gustMax ? '/'+fmtWind(gustMax, c.units.wind) : ''} ${fmtWindUnit(c.units.wind)}`
@@ -2080,10 +2253,30 @@ async function search(icao) {
 
   const c = cfg();
 
+  // Build loading checklist
+  const checkItems = [
+    { key: 'airport',    label: 'Airport lookup' },
+    ...(c.sources.avwx     ? [{ key: 'metar', label: 'METAR' }, { key: 'taf', label: 'TAF' }] : []),
+    ...(c.sources.openmeteo ? [{ key: 'openmeteo', label: 'Open-Meteo NWP' }] : []),
+    ...((c.sources.owm && c.sources.owmKey) ? [{ key: 'owm', label: 'OpenWeatherMap' }] : []),
+  ];
+  const cl = document.getElementById('loading-checklist');
+  cl.innerHTML = checkItems.map(it =>
+    `<div class="loading-check pending" id="lc-${it.key}"><div class="loading-check-icon"></div>${it.label}</div>`
+  ).join('');
+
+  const tick = (key, ok) => {
+    const el = document.getElementById(`lc-${key}`);
+    if (!el) return;
+    el.className = `loading-check ${ok ? 'done' : 'error'}`;
+    el.querySelector('.loading-check-icon').textContent = ok ? '✓' : '✕';
+  };
+
   try {
     // 1. Airport info
     const airports = await fetchAirport(icao);
-    if (!airports?.length) throw new Error(`Aerodrome "${icao}" not found. Check the ICAO code.`);
+    if (!airports?.length) { tick('airport', false); throw new Error(`Aerodrome "${icao}" not found. Check the ICAO code.`); }
+    tick('airport', true);
     const airport = airports[0];
 
     const lat = parseFloat(airport.lat);
@@ -2091,13 +2284,25 @@ async function search(icao) {
 
     if (isNaN(lat) || isNaN(lon)) throw new Error(`No coordinates found for ${icao}.`);
 
-    // 2. Parallel fetch everything
-    const [metarRaw, tafRaw, omData, owmData] = await Promise.allSettled([
-      c.sources.avwx ? fetchMETAR(icao)       : Promise.resolve(null),
-      c.sources.avwx ? fetchTAF(icao)         : Promise.resolve(null),
-      c.sources.openmeteo ? fetchOpenMeteo(lat, lon) : Promise.resolve(null),
-      c.sources.owm && c.sources.owmKey ? fetchOWM(lat, lon, c.sources.owmKey) : Promise.resolve(null),
-    ]).then(rs => rs.map(r => r.status === 'fulfilled' ? r.value : null));
+    // 2. Parallel fetch everything, ticking checklist as each settles.
+    //    TAF is only fetched if METAR returns data — same source, so no METAR → no TAF.
+    const tickedFetch = (promise, key) => promise.then(v => { tick(key, v !== null); return v; }, e => { tick(key, false); return null; });
+
+    const safe = (p, label) => p.then(v => v, e => { console.warn(label, 'fetch failed:', e?.message); return null; });
+
+    // Start METAR, OM, OWM in parallel
+    const metarPromise = c.sources.avwx      ? tickedFetch(fetchMETAR(icao), 'metar')                                    : Promise.resolve(null);
+    const omPromise    = c.sources.openmeteo ? tickedFetch(fetchOpenMeteo(lat, lon), 'openmeteo')                        : Promise.resolve(null);
+    const owmPromise   = (c.sources.owm && c.sources.owmKey) ? tickedFetch(fetchOWM(lat, lon, c.sources.owmKey), 'owm') : Promise.resolve(null);
+
+    // Wait for METAR; only fetch TAF if METAR returned real data (not null or empty array)
+    const metarRaw  = await safe(metarPromise, 'METAR');
+    const metarHit  = metarRaw !== null && (Array.isArray(metarRaw) ? metarRaw.length > 0 : true);
+    const tafRaw    = (c.sources.avwx && metarHit)
+      ? await safe(tickedFetch(fetchTAF(icao), 'taf'), 'TAF')
+      : (tick('taf', false), null);
+
+    const [omData, owmData] = await Promise.all([safe(omPromise, 'Open-Meteo'), safe(owmPromise, 'OWM')]);
 
     // 3. Source status
     const sourceStatuses = [];
@@ -2112,7 +2317,8 @@ async function search(icao) {
     const metarData = parseMETARData(metarRaw);
     const tafHourly = parseTAFToHourly(tafRaw);
     const omHourly  = processOMHourly(omData);
-    const hourly    = mergeHourly(tafHourly, omHourly, new Date());
+    const owmHourly = processOWMHourly(owmData);
+    const hourly    = mergeHourly(tafHourly, omHourly, owmHourly, new Date(), omData?.utc_offset_seconds ?? 0);
 
     if (!hourly.length) throw new Error(`No forecast data available for ${icao}. Try a major airport.`);
 
@@ -2122,8 +2328,9 @@ async function search(icao) {
     view.innerHTML = html;
     showView('results');
 
-    // Update URL hash
+    // Update URL hash and persist last airport
     history.replaceState(null, '', `#${icao}`);
+    localStorage.setItem('aerowx_last_airport', icao);
 
     // Enable drag-to-scroll on timeline
     enableDragScroll(document.getElementById('timeline-scroll'));
@@ -2174,8 +2381,22 @@ document.getElementById('search-form').addEventListener('submit', e => {
   search(document.getElementById('icao-input').value);
 });
 
+document.getElementById('icao-input').addEventListener('keydown', e => {
+  const el = e.target;
+  if (el.value.length >= 4 && e.key.length === 1 && !e.metaKey && !e.ctrlKey) {
+    el.value = '';
+  }
+});
+
 document.getElementById('icao-input').addEventListener('input', e => {
   e.target.value = e.target.value.toUpperCase().replace(/[^A-Z]/g, '');
+});
+
+function closeAbout() {
+  document.getElementById('about-overlay').style.display = 'none';
+}
+document.getElementById('about-toggle').addEventListener('click', () => {
+  document.getElementById('about-overlay').style.display = 'block';
 });
 
 document.getElementById('settings-toggle').addEventListener('click', () => {
@@ -2191,10 +2412,59 @@ function quickSearch(code) {
   search(code);
 }
 
-// Auto-load from URL hash
+// ─── Config persistence ─────────────────────────────────────────────
+const CONFIG_KEY = 'aerowx_config';
+
+function saveConfig() {
+  const s = {
+    srcAvwx:      document.getElementById('src-avwx').checked,
+    srcOpenmeteo: document.getElementById('src-openmeteo').checked,
+    srcOwm:       document.getElementById('src-owm').checked,
+    owmKey:       document.getElementById('owm-key').value,
+    ceilGreen:    document.getElementById('vfr-ceil-green').value,
+    ceilAmber:    document.getElementById('vfr-ceil-amber').value,
+    visGreen:     document.getElementById('vfr-vis-green').value,
+    visAmber:     document.getElementById('vfr-vis-amber').value,
+    windGreen:    document.getElementById('vfr-wind-green').value,
+    windAmber:    document.getElementById('vfr-wind-amber').value,
+    unitWind:     document.getElementById('unit-wind').value,
+    unitVis:      document.getElementById('unit-vis').value,
+    unitAlt:      document.getElementById('unit-alt').value,
+  };
+  localStorage.setItem(CONFIG_KEY, JSON.stringify(s));
+}
+
+function restoreConfig() {
+  try {
+    const s = JSON.parse(localStorage.getItem(CONFIG_KEY));
+    if (!s) return;
+    const set = (id, val, prop = 'value') => { const el = document.getElementById(id); if (el && val !== undefined) el[prop] = val; };
+    set('src-avwx',        s.srcAvwx,      'checked');
+    set('src-openmeteo',   s.srcOpenmeteo, 'checked');
+    set('src-owm',         s.srcOwm,       'checked');
+    set('owm-key',         s.owmKey);
+    set('vfr-ceil-green',  s.ceilGreen);
+    set('vfr-ceil-amber',  s.ceilAmber);
+    set('vfr-vis-green',   s.visGreen);
+    set('vfr-vis-amber',   s.visAmber);
+    set('vfr-wind-green',  s.windGreen);
+    set('vfr-wind-amber',  s.windAmber);
+    set('unit-wind',       s.unitWind);
+    set('unit-vis',        s.unitVis);
+    set('unit-alt',        s.unitAlt);
+  } catch (e) {}
+}
+
+document.getElementById('settings-drawer').addEventListener('change', saveConfig);
+document.getElementById('owm-key').addEventListener('input', saveConfig);
+
+// Auto-load from URL hash, then last airport
 window.addEventListener('load', () => {
+  restoreConfig();
   const hash = location.hash.slice(1).toUpperCase().replace(/[^A-Z]/g, '');
-  if (hash.length >= 3 && hash.length <= 4) search(hash);
+  const last = (localStorage.getItem('aerowx_last_airport') ?? '').toUpperCase();
+  const icao = (hash.length >= 3 && hash.length <= 4) ? hash : (last.length >= 3 && last.length <= 4) ? last : null;
+  if (icao) search(icao);
 });
 </script>
 </body>
